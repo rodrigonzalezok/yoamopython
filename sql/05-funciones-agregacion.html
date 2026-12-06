@@ -519,9 +519,9 @@ INSERT INTO transacciones VALUES (1,'García','compra',1500),(2,'López','venta'
 
       <div class="exercise"><span class="exercise-level advanced">Nivel 3 · Avanzado</span>
         <h4>Ejercicio 8: Porcentaje del total</h4>
-        <p>Calculá qué porcentaje del saldo total representa Buenos Aires. Debe incluir un porcentaje (redondeado).</p>
-        <div class="editor" data-mode="sql" data-lesson="sql-05" data-exercise="ex-8" data-expected="70">
-          <div class="editor-top"><span>ejercicio_08.sql</span><span>Debe incluir el porcentaje</span></div>
+        <p>El saldo total de todos los clientes es $1,425,000. Calculá qué porcentaje del total representa Buenos Aires (redondeado a entero). Debe incluir <code>74</code>.</p>
+        <div class="editor" data-mode="sql" data-lesson="sql-05" data-exercise="ex-8" data-expected="74">
+          <div class="editor-top"><span>ejercicio_08.sql</span><span>Debe incluir "74"</span></div>
           <div class="editor-area">
             <pre class="lines"></pre><textarea class="code">CREATE TABLE clientes (id INTEGER, nombre TEXT, ciudad TEXT, saldo REAL);
 INSERT INTO clientes VALUES (1,'García','Buenos Aires',150000),(2,'López','Córdoba',320000),
@@ -535,16 +535,15 @@ INSERT INTO clientes VALUES (1,'García','Buenos Aires',150000),(2,'López','Có
           <pre class="output">Hacé clic en ▶ Ejecutar</pre>
         </div>
         <div id="h8" class="hint-box"
-          data-hints='["Subconsulta: (SELECT SUM(saldo) FROM clientes) para el total","SUM(saldo) WHERE ciudad BsAs * 100.0 / (SELECT SUM(saldo) FROM clientes)","ROUND(..., 0) para redondear"]'>
+          data-hints='["SELECT ROUND(SUM(saldo) * 100.0 / 1425000, 0) AS pct_bsas FROM clientes WHERE ciudad = \\x27Buenos Aires\\x27","150000 + 810000 + 100000 = 1060000","1060000 / 1425000 × 100 ≈ 74"]'>
         </div>
       </div>
 
       <div class="exercise"><span class="exercise-level advanced">Nivel 3 · Avanzado</span>
         <h4>Ejercicio 9: Múltiples métricas con SUM+CASE</h4>
-        <p>En una sola consulta: total de ventas, cantidad de compras, cantidad de ventas, monto promedio por tipo
-          usando SUM+CASE. Debe incluir <code>compra</code>.</p>
-        <div class="editor" data-mode="sql" data-lesson="sql-05" data-exercise="ex-9" data-expected="compra">
-          <div class="editor-top"><span>ejercicio_09.sql</span><span>Debe incluir "compra"</span></div>
+        <p>Extendé la consulta: añadí una columna <code>monto_compra</code> con el monto total de compras usando SUM+CASE. Debe incluir <code>56500</code>.</p>
+        <div class="editor" data-mode="sql" data-lesson="sql-05" data-exercise="ex-9" data-expected="56500">
+          <div class="editor-top"><span>ejercicio_09.sql</span><span>Debe incluir "56500"</span></div>
           <div class="editor-area">
             <pre class="lines"></pre><textarea class="code">CREATE TABLE transacciones (id INTEGER, tipo TEXT, monto REAL);
 INSERT INTO transacciones VALUES (1,'compra',15000),(2,'venta',8000),(3,'compra',32000),
