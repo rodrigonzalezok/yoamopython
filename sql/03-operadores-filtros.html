@@ -42,11 +42,9 @@
       <div class="hero">
         <span class="track-label sql">SQL · Lección 03 de 15</span>
         <h1>Operadores y filtros avanzados</h1>
-        <p>CASE WHEN te permite crear columnas condicionales (como if/else de Python). COALESCE reemplaza NULLs. CAST
-          convierte tipos. Estas herramientas transforman datos directamente en la consulta, sin necesidad de programar
-          fuera de SQL.</p>
+        <p>CASE WHEN te permite crear columnas condicionales (como if/else de Python). COALESCE reemplaza NULLs. CAST convierte tipos. Las funciones de texto (UPPER, LOWER, TRIM, SUBSTR) limpian datos sucios. STRFTIME maneja fechas. Todo transformado en la consulta, sin salir de SQL.</p>
         <div class="badges">
-          <span class="badge">80–100 min</span>
+          <span class="badge">90–110 min</span>
           <span class="badge">Prerrequisitos: SQL 02</span>
         </div>
       </div>
@@ -255,6 +253,106 @@ FROM productos;</textarea>
         <pre class="output">Hacé clic en ▶ Ejecutar</pre>
       </div>
 
+      <h3>Ejemplo 6: Funciones de texto — limpieza de datos sucios</h3>
+
+      <div class="editor" data-mode="sql">
+        <div class="editor-top"><span>ejemplo_06_texto.sql</span><span>SQL</span></div>
+        <div class="editor-area">
+          <pre class="lines"></pre><textarea class="code">CREATE TABLE clientes_sucios (id INTEGER, nombre TEXT, ciudad TEXT, fecha_alta TEXT);
+INSERT INTO clientes_sucios VALUES (1,'  García  ','buenos aires','2025-01-15');
+INSERT INTO clientes_sucios VALUES (2,'LÓPEZ','Córdoba','2025-03-22');
+INSERT INTO clientes_sucios VALUES (3,'martínez','ROSARIO','2024-11-08');
+
+-- Limpiar y normalizar con funciones de texto
+SELECT
+    TRIM(nombre) AS nombre_limpio,
+    UPPER(TRIM(nombre)) AS nombre_upper,
+    LENGTH(TRIM(nombre)) AS largo_nombre,
+    LOWER(ciudad) AS ciudad_lower,
+    STRFTIME('%Y-%m', fecha_alta) AS año_mes
+FROM clientes_sucios;
+
+-- Comparación insensible a mayúsculas con LOWER
+-- SELECT * FROM clientes_sucios WHERE LOWER(ciudad) = 'buenos aires';</textarea>
+        </div>
+        <div class="editor-actions"><button data-run>▶ Ejecutar</button><button class="secondary"
+            data-reset>Reset</button></div>
+        <pre class="output">Hacé clic en ▶ Ejecutar</pre>
+      </div>
+
+      <h3>Funciones de texto</h3>
+
+      <p>SQLite (y todos los motores relacionales) incluyen funciones para limpiar y transformar strings. Son
+        indispensables cuando los datos llegan sucios desde sistemas externos:</p>
+
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Función</th>
+            <th>Qué hace</th>
+            <th>Ejemplo</th>
+          </tr>
+          <tr>
+            <td><code>UPPER(col)</code></td>
+            <td>Convierte a MAYÚSCULAS</td>
+            <td><code>UPPER('buenos aires') → 'BUENOS AIRES'</code></td>
+          </tr>
+          <tr>
+            <td><code>LOWER(col)</code></td>
+            <td>Convierte a minúsculas</td>
+            <td><code>LOWER('GARCÍA') → 'garcía'</code></td>
+          </tr>
+          <tr>
+            <td><code>LENGTH(col)</code></td>
+            <td>Longitud en caracteres</td>
+            <td><code>LENGTH('hola') → 4</code></td>
+          </tr>
+          <tr>
+            <td><code>TRIM(col)</code></td>
+            <td>Elimina espacios al inicio y al final</td>
+            <td><code>TRIM('  García  ') → 'García'</code></td>
+          </tr>
+          <tr>
+            <td><code>SUBSTR(col, inicio, largo)</code></td>
+            <td>Extrae una porción del string (inicio desde 1)</td>
+            <td><code>SUBSTR('20-30123456-9', 4, 8) → '30123456'</code></td>
+          </tr>
+          <tr>
+            <td><code>REPLACE(col, buscar, reemplazar)</code></td>
+            <td>Reemplaza texto</td>
+            <td><code>REPLACE('$1,000', ',', '') → '$1000'</code></td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="concept"><strong>Uso típico:</strong> <code>LOWER()</code> para comparaciones sin importar
+        mayúsculas: <code>WHERE LOWER(ciudad) = 'buenos aires'</code> encuentra 'Buenos Aires', 'BUENOS AIRES' y
+        'buenos aires'. <code>TRIM()</code> para limpiar espacios invisibles que rompen los JOINs: si la tabla A tiene
+        <code>'García '</code> (con espacio) y la B tiene <code>'García'</code>, no van a unir sin TRIM.</div>
+
+      <h3>Fechas en SQLite</h3>
+
+      <p>SQLite no tiene un tipo DATE nativo — las fechas se guardan como texto en formato <code>YYYY-MM-DD</code>.
+        Esto es importante porque permite ordenarlas alfabéticamente (que coincide con el orden cronológico):</p>
+
+      <pre style="color:var(--t2);font-size:.85rem;background:var(--bg3);padding:14px;border-radius:8px;margin:12px 0">-- Fecha de hoy
+SELECT DATE('now');                          -- '2025-03-15'
+
+-- Extraer partes de una fecha con STRFTIME
+SELECT STRFTIME('%Y', '2025-03-15');         -- '2025'  (año)
+SELECT STRFTIME('%m', '2025-03-15');         -- '03'    (mes)
+SELECT STRFTIME('%Y-%m', '2025-03-15');      -- '2025-03' (año-mes, muy usado)
+
+-- Filtrar por año
+SELECT * FROM transacciones WHERE STRFTIME('%Y', fecha) = '2025';
+
+-- Diferencia de días entre dos fechas
+SELECT JULIANDAY('2025-12-31') - JULIANDAY('2025-01-01') AS dias;</pre>
+
+      <div class="tip"><strong>En PostgreSQL</strong> usás <code>DATE_TRUNC('month', fecha)</code> y
+        <code>EXTRACT(YEAR FROM fecha)</code> en vez de <code>STRFTIME</code>. La lógica es idéntica, cambia la
+        sintaxis. Lo que aprendés acá se transfiere directamente.</div>
+
       <div class="section-num">03</div>
       <h2>Referencia rápida</h2>
 
@@ -294,6 +392,26 @@ FROM productos;</textarea>
             <td>Cálculos</td>
             <td><code>col1 * col2 AS resultado</code></td>
             <td>Columnas derivadas</td>
+          </tr>
+          <tr>
+            <td>UPPER / LOWER</td>
+            <td><code>UPPER(col)</code> / <code>LOWER(col)</code></td>
+            <td>Normalizar mayúsculas</td>
+          </tr>
+          <tr>
+            <td>TRIM</td>
+            <td><code>TRIM(col)</code></td>
+            <td>Eliminar espacios</td>
+          </tr>
+          <tr>
+            <td>SUBSTR</td>
+            <td><code>SUBSTR(col, inicio, largo)</code></td>
+            <td>Extraer substring</td>
+          </tr>
+          <tr>
+            <td>STRFTIME</td>
+            <td><code>STRFTIME('%Y-%m', fecha)</code></td>
+            <td>Extraer año/mes de fecha</td>
           </tr>
         </table>
       </div>
@@ -542,6 +660,10 @@ INSERT INTO clientes VALUES (4,'Sosa',590,45000,NULL);
         <li>Columnas calculadas (<code>col * 1.21 AS con_iva</code>) crean datos derivados sin tocar la tabla original.
         </li>
         <li><code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code> cuenta condicionalmente.</li>
+        <li>Funciones de texto: <code>UPPER/LOWER</code> normalizan mayúsculas, <code>TRIM</code> elimina espacios,
+          <code>SUBSTR</code> extrae partes, <code>REPLACE</code> reemplaza texto.</li>
+        <li>Fechas en SQLite: se guardan como texto <code>'YYYY-MM-DD'</code>. Usá <code>STRFTIME('%Y-%m', fecha)</code>
+          para extraer año-mes.</li>
       </ul>
 
       <p>En la siguiente lección (<strong>04 · ORDER BY, LIMIT, DISTINCT</strong>) vas a aprender a ordenar, paginar y
